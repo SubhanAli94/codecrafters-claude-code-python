@@ -48,16 +48,12 @@ def main():
         for tool_call in tool_calls:
             if tool_call.function.name == "Read":
                 
-                arg_json = tool_call.function.arguments
-                # arguments is a JSON string, so we need to parse it
-                
-                args = json.loads(arg_json)
-                file_path = args.get("file_path")
+                arg_json = json.loads(tool_call.function.arguments)
+                file_path = arg_json.get("file_path")
 
                 with open(file_path, "r") as f:
                     file_contents = f.read()
                     print(f"{file_contents}")
-                
     else:
         print(chat.choices[0].message.content)
 
