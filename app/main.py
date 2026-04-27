@@ -23,7 +23,7 @@ def main():
         tools=[{
             "type": "function",
             "function": {
-                "name": "read",
+                "name": "Read",
                 "description":"Read and return the contents of a file",
                 "parameters":{
                     "type": "object",
@@ -46,7 +46,7 @@ def main():
     if choice.message.tool_calls and len(choice.message.tool_calls) > 0:
         tool_calls = choice.message.tool_calls
         for tool_call in tool_calls:
-            if tool_call.function.name == "read":
+            if tool_call.function.name == "Read":
                 
                 arg_json = tool_call.function.arguments
                 # arguments is a JSON string, so we need to parse it
@@ -57,7 +57,9 @@ def main():
                 with open(file_path, "r") as f:
                     file_contents = f.read()
                     print(f"{file_contents}")
-            
+                
+    else:
+        print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
