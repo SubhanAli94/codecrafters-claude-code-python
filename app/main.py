@@ -1,7 +1,7 @@
 import argparse
 import os
 import sys
-
+import json
 from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
@@ -49,8 +49,11 @@ def main():
             if tool_call.function.name == "read":
                 
                 arg_json = tool_call.function.arguments
-                file_path = arg_json.get("file_path")
+                # arguments is a JSON string, so we need to parse it
                 
+                args = json.loads(arg_json)
+                file_path = args.get("file_path")
+
                 with open(file_path, "r") as f:
                     file_contents = f.read()
                     print(f"Contents of {file_path}:\n{file_contents}")
