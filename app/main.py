@@ -3,6 +3,7 @@ import os
 import sys
 import json
 from openai import OpenAI
+import subprocess
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
@@ -44,6 +45,23 @@ tools = [{
                     }
                 }
             }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "Bash",
+                "description": "Execute a shell command",
+                "parameters": {
+                    "type": "object",
+                    "required": ["command"],
+                    "properties": {
+                        "command": {
+                        "type": "string",
+                        "description": "The command to execute"
+                        }
+                    }
+                }
+            }
         }]
 
 def execute_tool_call(tool_call):
@@ -62,6 +80,12 @@ def execute_tool_call(tool_call):
         with open(file_path, "w") as f:
             f.write(content)
             return f"Wrote to {file_path}"
+    elif tool_call.function.name == "Bash":
+        arg_json = json.loads(tool_call.function.arguments)
+        command = arg_json.get("command")
+        result = subprocess.run(command, shell=True, capture_output=True, text=True)
+
+        return result.stdout if result.returncode == 0 else result.stderr
     else:
         raise RuntimeError(f"Unknown tool call: {tool_call.function.name}")
 
