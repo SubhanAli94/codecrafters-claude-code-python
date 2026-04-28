@@ -7,25 +7,6 @@ from openai import OpenAI
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
-def execute_tool_call(tool_call):
-    if tool_call.function.name == "Read":
-        arg_json = json.loads(tool_call.function.arguments)
-        file_path = arg_json.get("file_path")
-
-        with open(file_path, "r") as f:
-            file_contents = f.read()
-            return file_contents
-    elif tool_call.function.name == "Write":
-        arg_json = json.loads(tool_call.function.arguments)
-        file_path = arg_json.get("file_path")
-        content = arg_json.get("content")
-
-        with open(file_path, "w") as f:
-            f.write(content)
-            return f"Wrote to {file_path}"
-    else:
-        raise RuntimeError(f"Unknown tool call: {tool_call.function.name}")
-
 tools = [{
         "type": "function",
         "function": {
@@ -64,6 +45,25 @@ tools = [{
                 }
             }
         }]
+
+def execute_tool_call(tool_call):
+    if tool_call.function.name == "Read":
+        arg_json = json.loads(tool_call.function.arguments)
+        file_path = arg_json.get("file_path")
+
+        with open(file_path, "r") as f:
+            file_contents = f.read()
+            return file_contents
+    elif tool_call.function.name == "Write":
+        arg_json = json.loads(tool_call.function.arguments)
+        file_path = arg_json.get("file_path")
+        content = arg_json.get("content")
+
+        with open(file_path, "w") as f:
+            f.write(content)
+            return f"Wrote to {file_path}"
+    else:
+        raise RuntimeError(f"Unknown tool call: {tool_call.function.name}")
 
 def api_call(messages):
 
