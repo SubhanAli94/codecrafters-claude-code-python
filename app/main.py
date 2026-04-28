@@ -15,8 +15,55 @@ def execute_tool_call(tool_call):
         with open(file_path, "r") as f:
             file_contents = f.read()
             return file_contents
+    elif tool_call.function.name == "Write":
+        arg_json = json.loads(tool_call.function.arguments)
+        file_path = arg_json.get("file_path")
+        content = arg_json.get("content")
+
+        with open(file_path, "w") as f:
+            f.write(content)
+            return f"Wrote to {file_path}"
     else:
         raise RuntimeError(f"Unknown tool call: {tool_call.function.name}")
+
+tools = [{
+        "type": "function",
+        "function": {
+            "name": "Read",
+            "description":"Read and return the contents of a file",
+            "parameters":{
+                "type": "object",
+                "properties":{
+                    "file_path":{
+                        "type": "string",
+                        "description": "The path to the file to read"
+                    }
+                },
+                "required": ["file_path"]
+            }
+        }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "Write",
+                "description": "Write content to a file",
+                "parameters": {
+                    "type": "object",
+                    "required": ["file_path", "content"],
+                    "properties": {
+                        "file_path": {
+                            "type": "string",
+                            "description": "The path of the file to write to"
+                        },
+                        "content": {
+                            "type": "string",
+                            "description": "The content to write to the file"
+                        }
+                    }
+                }
+            }
+        }]
 
 def api_call(messages):
 
@@ -28,23 +75,7 @@ def api_call(messages):
     return client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
-            tools=[{
-                "type": "function",
-                "function": {
-                    "name": "Read",
-                    "description":"Read and return the contents of a file",
-                    "parameters":{
-                        "type": "object",
-                        "properties":{
-                            "file_path":{
-                                "type": "string",
-                                "description": "The path to the file to read"
-                            }
-                        },
-                        "required": ["file_path"]
-                    }
-                }
-            }]
+            tools=tools
         )
 
 def main():
