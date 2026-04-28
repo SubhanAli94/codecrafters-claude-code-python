@@ -55,6 +55,12 @@ def main():
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
         
+        #append the assistant's message to the messages list
+        messages.append({
+            "role": "assistant",
+            "content": chat.choices[0].message.content,
+        })
+        
         choice = chat.choices[0]
         if choice.message.tool_calls and len(choice.message.tool_calls) > 0:
             tool_calls = choice.message.tool_calls
@@ -66,7 +72,8 @@ def main():
                     "content": result
                 })
         else:
-            print(chat.content)
+            print(chat.choices[0].message.content)
+            break
 
 
 if __name__ == "__main__":
