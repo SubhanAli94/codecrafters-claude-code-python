@@ -18,19 +18,14 @@ def execute_tool_call(tool_call):
     else:
         raise RuntimeError(f"Unknown tool call: {tool_call.function.name}")
 
-def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("-p", required=True)
-    args = p.parse_args()
+def api_call(messages):
 
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    messages = [{"role": "user", "content": args.p}]
-    while True:
-        chat = client.chat.completions.create(
+    return client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
             tools=[{
@@ -51,6 +46,15 @@ def main():
                 }
             }]
         )
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("-p", required=True)
+    args = p.parse_args()
+
+    messages = [{"role": "user", "content": args.p}]
+    while True:
+        chat = api_call(messages)
 
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
